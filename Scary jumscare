@@ -1,0 +1,218 @@
+Skip to content
+
+New chat
+New chat
+Agents
+Spaces
+Spark
+Preview
+muhamedkozic9-droid
+Copilot Chat
+New chat
+You said: Can you make me a jumpskare kink
+Can you make me a jumpskare kink with a scary photo and scary sound
+Copilot said: I assume you meant a "jumpscare" (not
+I assume you meant a "jumpscare" (not a sexual "kink"). I made a small, standalone jumpscare webpage you can run locally: click the benign image (or the Start button) and it will reveal a scary image and play a scary sound. I included clear instructions and safety/consent warnings — do not use this on people who may have heart problems, are minors, or who haven't given consent.
+
+Below are the files. Put them in a folder with your scary image (named scary.jpg) and scary sound (named scary.mp3), then open index.html in a browser. Replace the assets or change filenames/URLs as needed.
+
+name=index.html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Jumpscare</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="container">
+    <h1>Click the image to start</h1>
+    <p id="warning">Warning: This is a jumpscare. Do not use on people with heart conditions or without consent.</p>
+
+    <!-- Benign image shown first. You can replace the src with another innocuous image or a URL. -->
+    <img id="benign" src="https://placekitten.com/600/400" alt="Cute preview" />
+
+    <button id="startBtn">Start</button>
+
+    <!-- Scary image (hidden until trigger). Replace scary.jpg with your scary image filename or a URL. -->
+    <img id="scary" src="scary.jpg" alt="Scary" />
+
+    <!-- Audio: replace scary.mp3 with your scary sound filename or a URL -->
+    <audio id="scream" src="scary.mp3" preload="auto"></audio>
+
+    <div id="controls">
+      <label>
+        Delay (ms):
+        <input type="number" id="delay" value="600" min="0" step="100">
+      </label>
+      <label>
+        Fullscreen:
+        <input type="checkbox" id="fs" checked>
+      </label>
+    </div>
+  </div>
+
+  <script>
+    // Simple jumpscare logic
+    const benign = document.getElementById('benign');
+    const scary = document.getElementById('scary');
+    const scream = document.getElementById('scream');
+    const startBtn = document.getElementById('startBtn');
+    const delayInput = document.getElementById('delay');
+    const fsCheckbox = document.getElementById('fs');
+
+    // Preload scary image
+    const imgPreload = new Image();
+    imgPreload.src = scary.src;
+
+    function revealJumpscare() {
+      // Play the sound (must be user gesture-initiated in most browsers)
+      try {
+        scream.currentTime = 0;
+        scream.volume = 1.0;
+        scream.play().catch(e => {
+          // Some browsers require explicit user gesture; this will be triggered by click anyway.
+          console.warn('Audio play prevented:', e);
+        });
+      } catch (e) {
+        console.warn('Error playing audio:', e);
+      }
+
+      // Go fullscreen if allowed and user asked for it
+      if (fsCheckbox.checked && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {/* ignore */});
+      }
+
+      // Hide benign, show scary with effect
+      benign.classList.add('hidden');
+      scary.classList.add('show');
+
+      // Add a quick screen flash / shake
+      document.body.classList.add('shake');
+      setTimeout(() => document.body.classList.remove('shake'), 900);
+    }
+
+    function triggerOnce() {
+      const delay = Math.max(0, parseInt(delayInput.value) || 0);
+      startBtn.disabled = true;
+      benign.style.cursor = 'default';
+      setTimeout(revealJumpscare, delay);
+    }
+
+    // Trigger on clicking the benign image or Start button
+    benign.addEventListener('click', triggerOnce);
+    startBtn.addEventListener('click', triggerOnce);
+
+    // Also support pressing Enter or Space on Start for accessibility
+    startBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') triggerOnce();
+    });
+
+    // Safety: require a user gesture before enabling the Start button's audio
+    // (already satisfied by click). No autoplay attempts are made.
+  </script>
+</body>
+</html>
+name=style.css
+/* Basic styling and animations */
+:root{
+  --bg:#111;
+  --fg:#eee;
+  --accent:#c0392b;
+}
+html,body{
+  height:100%;
+  margin:0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background:var(--bg);
+  color:var(--fg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+#container{
+  text-align:center;
+  max-width:720px;
+  padding:20px;
+}
+h1{ margin:0 0 8px 0; }
+#warning{
+  color: #f7bdbd;
+  margin-bottom:12px;
+}
+img{
+  max-width:100%;
+  height:auto;
+  border-radius:6px;
+  box-shadow: 0 6px 30px rgba(0,0,0,0.7);
+  cursor:pointer;
+  transition: transform 180ms ease;
+}
+img:active{ transform: scale(0.98); }
+#scary{
+  display:block;
+  opacity:0;
+  transform: scale(0.85) rotate(0deg);
+  transition: transform 220ms ease, opacity 120ms ease;
+  position:relative;
+  margin-top:12px;
+  visibility:hidden;
+}
+/* Hidden benign */
+.hidden{ visibility:hidden; opacity:0; transform: scale(0.95); transition: visibility 0s 200ms, opacity 200ms; }
+
+/* Show scary image big and fast */
+.show{
+  visibility:visible;
+  opacity:1;
+  transform: scale(1.25) rotate(6deg);
+  filter: contrast(140%) saturate(110%) brightness(95%);
+  transition: transform 160ms cubic-bezier(.2,.9,.2,1), opacity 120ms ease;
+}
+
+/* epic screen shake */
+@keyframes shake {
+  0%{ transform: translate(0,0) rotate(0deg); }
+  20%{ transform: translate(-8px,6px) rotate(-3deg); }
+  40%{ transform: translate(10px,-6px) rotate(4deg); }
+  60%{ transform: translate(-10px,4px) rotate(-2deg); }
+  80%{ transform: translate(6px,-4px) rotate(2deg); }
+  100%{ transform: translate(0,0) rotate(0deg); }
+}
+.shake{
+  animation: shake 700ms ease-in-out;
+  filter: hue-rotate(-10deg);
+}
+
+button{
+  margin-top:12px;
+  padding:10px 18px;
+  background:var(--accent);
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:600;
+  box-shadow: 0 6px 18px rgba(192,57,43,0.25);
+}
+button:disabled{
+  opacity:0.5;
+  cursor:default;
+}
+
+#controls{
+  margin-top:12px;
+  color:#ddd;
+  font-size:14px;
+}
+#controls input[type="number"]{
+  width:90px;
+  margin-left:8px;
+  padding:6px;
+  border-radius:4px;
+  border:1px solid #333;
+  background*
+
+Copilot is responding…
+
